@@ -4,29 +4,23 @@ with open("day-3/input.txt", "r") as f:
 # get trees pos
 pos_tree = []
 for i, row in enumerate(data):
-    pos_tree.append([])
     for j, pos in enumerate(list(row)):
         if pos == "#":
-            pos_tree[i].append(j)
+            pos_tree.append((i,j))
 
-# find potential squares, stored by rows
-# store :
-#    - x coord (pot_squares[0])
-#    - square length (pot_squares[1])
-pot_squares = []
-for i, row in enumerate(pos_tree):
-    pot_squares.append([])
-    for j, pos in enumerate(row[:-1]):
-        for npos in row[j+1:]:
-            length = npos - pos
-            pot_squares[i].append((pos, length))
-
-# checks if potential square exists
-# a potential square exists if (+ length) rows after we find the same potentiel square
+# find potential squares
 count = 0
-for i,row in enumerate(pot_squares[:-1]):
-    for pot in row:
-        if (i+pot[1] < len(data)) and pot in pot_squares[i+pot[1]]:
-            count += 1
-
+for i, pos_pot in enumerate(pos_tree):
+    print(f"{pos_pot =}")
+    pot_squares = []
+    for pos_oth in pos_tree[i+1:]:
+        length = (pos_oth[0] - pos_pot[0], pos_oth[1] - pos_pot[1])
+        if 0 in length or length[0] == length[1]:     # keep only potential squares
+            pot_squares.append(length)
+    print(pot_squares)
+    for length in pot_squares:
+        if length[0] == 0:
+            if (length[1], 0) in pot_squares and (length[1], length[1]) in pot_squares:
+                count+= 1
+            
 print(count)
